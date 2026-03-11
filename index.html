@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Energy Plant Monitor</title>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+
+body{
+margin:0;
+font-family:Arial;
+background:linear-gradient(120deg,#1e3c72,#2a5298);
+color:white;
+}
+header{
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:15px 25px;
+background:rgba(255,255,255,0.1);
+backdrop-filter:blur(10px);
+}
+
+.title{
+font-size:20px;
+font-weight:bold;
+}
+
+#map{
+height:45vh;
+margin:10px;
+border-radius:15px;
+}
+
+.controls{
+text-align:center;
+margin:15px;
+}
+
+.energy-btn{
+display:inline-block;
+padding:12px 18px;
+margin:8px;
+border-radius:12px;
+border:none;
+cursor:pointer;
+background:rgba(255,255,255,0.15);
+color:white;
+font-weight:bold;
+backdrop-filter:blur(6px);
+transition:0.3s;
+}
+
+.energy-btn:hover{
+background:#00c6ff;
+transform:scale(1.05);
+}
+
+.dashboard{
+display:flex;
+justify-content:center;
+flex-wrap:wrap;
+margin-top:10px;
+}
+
+.card{
+width:220px;
+padding:20px;
+margin:15px;
+border-radius:15px;
+background:rgba(255,255,255,0.15);
+backdrop-filter:blur(12px);
+box-shadow:0 8px 20px rgba(0,0,0,0.3);
+text-align:center;
+transition:0.4s;
+}
+
+.card:hover{
+transform:translateY(-10px);
+}
+
+.card h3{
+font-size:28px;
+margin:10px 0;
+}
+
+.icon{
+font-size:30px;
+}
+
+.chart{
+width:40%;
+margin:auto;
+margin-top:25px;
+margin-bottom:25px;
+background:rgba(255,255,255,0.1);
+padding:15px;
+border-radius:12px;
+backdrop-filter:blur(10px);
+box-shadow:0 5px 15px rgba(0,0,0,0.3);
+}
+
+</style>
+</head>
+<body>
+<header>
+<div>
+<b>Dharani</b><br>
+III CSE – B
+</div>
+<div class="title">
+Indian Energy Plant Monitoring Dashboard
+</div>
+</header>
+<div id="map"></div>
+<div class="controls">
+<button class="energy-btn" onclick="filterPlants('all')">All</button>
+<button class="energy-btn" onclick="filterPlants('solar')">☀ Solar</button>
+<button class="energy-btn" onclick="filterPlants('wind')">🌬 Wind</button>
+<button class="energy-btn" onclick="filterPlants('hydro')">💧 Hydro</button>
+<button class="energy-btn" onclick="filterPlants('thermal')">🔥 Thermal</button>
+<button class="energy-btn" onclick="filterPlants('nuclear')">☢ Nuclear</button>
+</div>
+<div class="dashboard">
+
+<div class="card">
+<div class="icon">⚡</div>
+<h3>37 GW</h3>
+<p>Total Capacity</p>
+</div>
+<div class="card">
+<div class="icon">🌱</div>
+<h3>52%</h3>
+<p>Renewable Share</p>
+</div>
+<div class="card">
+<div class="icon">🌍</div>
+<h3>200 MT</h3>
+<p>CO₂ Emissions</p>
+</div>
+</div>
+<div class="chart">
+<canvas id="energyChart"></canvas>
+</div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+var map=L.map('map').setView([22.9,78.6],5);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png')
+.addTo(map);
+var plants=[
+{type:'nuclear',marker:L.marker([8.17,77.71]).bindPopup("Kudankulam Nuclear Plant")},
+{type:'thermal',marker:L.marker([11.6,79.5]).bindPopup("Neyveli Thermal Plant")},
+{type:'solar',marker:L.marker([27.02,71.45]).bindPopup("Rajasthan Solar Park")},
+{type:'wind',marker:L.marker([8.25,77.55]).bindPopup("Muppandal Wind Farm")},
+{type:'hydro',marker:L.marker([30.38,78.48]).bindPopup("Tehri Hydro Dam")}
+];
+plants.forEach(p=>p.marker.addTo(map));
+function filterPlants(type){
+plants.forEach(p=>{
+map.removeLayer(p.marker);
+});
+plants.forEach(p=>{
+if(type==='all'||p.type===type){
+p.marker.addTo(map);
+}
+});
+}
+</script>
+<script>
+const ctx=document.getElementById('energyChart');
+new Chart(ctx,{
+type:'line',
+data:{
+labels:['Solar','Wind','Hydro','Thermal','Nuclear'],
+datasets:[{
+label:'Energy Capacity (GW)',
+data:[10,5,4,12,6],
+borderColor:'#00eaff',
+backgroundColor:'rgba(0,234,255,0.2)',
+tension:0.4,
+fill:true,
+pointRadius:4
+}]
+},
+options:{
+plugins:{
+legend:{labels:{color:'white'}}
+},
+scales:{
+x:{ticks:{color:'white'}},
+y:{ticks:{color:'white'}}
+}
+}
+});
+</script>
+</body>
+</html>
